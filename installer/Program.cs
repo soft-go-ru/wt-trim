@@ -12,7 +12,7 @@ using Microsoft.Win32;
 internal static class Program
 {
   private const string AppName = "WT Trim";
-  private const string AppVersion = "0.0.3";
+  private const string AppVersion = "0.0.4";
   private const string TaskName = "WT Trim";
   private const string ExeName = "WTTrim.exe";
   private const string SetupName = "WTTrimSetup.exe";
@@ -68,6 +68,7 @@ internal static class Program
 
     StopApplication();
     InstallApplication();
+    InstallLicense();
     InstallUninstaller();
     RegisterStartupTask();
     RegisterUninstaller();
@@ -188,6 +189,22 @@ internal static class Program
     }
   }
 
+  private static void InstallLicense()
+  {
+    using (Stream resource = Assembly.GetExecutingAssembly()
+      .GetManifestResourceStream("LICENSE"))
+    {
+      if (resource == null)
+        throw new InvalidOperationException("Embedded license not found.");
+
+      using (FileStream output = File.Create(
+        Path.Combine(InstallDir, "LICENSE")))
+      {
+        resource.CopyTo(output);
+      }
+    }
+  }
+
   private static void InstallUninstaller()
   {
     string currentPath = Assembly.GetExecutingAssembly().Location;
@@ -301,6 +318,7 @@ internal static class Program
 
     RemoveLegacyStartupShortcut();
     VSCodeSetup.Run(InstallDir, "--uninstall");
+    File.Delete(Path.Combine(InstallDir, "LICENSE"));
 
     if (File.Exists(InstallPath))
       File.Delete(InstallPath);

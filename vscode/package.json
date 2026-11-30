@@ -2,7 +2,7 @@
   "name": "wt-trim",
   "displayName": "WT Trim",
   "description": "Copy terminal contents without trailing empty lines.",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "soft-go",
   "engines": {
     "vscode": "^1.85.0"

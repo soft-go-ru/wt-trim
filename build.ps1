@@ -84,6 +84,7 @@ Write-Host '[4/5] Building installer...' -ForegroundColor Cyan
   /r:System.Windows.Forms.dll `
   /r:Microsoft.CSharp.dll `
   "/win32manifest:$root\installer\app.manifest" `
+  "/resource:$root\LICENSE,LICENSE" `
   "/resource:$appExe,WTTrim.exe" `
   "/resource:$helperExe,WTTrimVSCode.exe" `
   "$root\installer\Program.cs" `
