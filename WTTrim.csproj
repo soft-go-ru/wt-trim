@@ -7,4 +7,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="installer/**/*.cs" />
+  </ItemGroup>
 </Project>

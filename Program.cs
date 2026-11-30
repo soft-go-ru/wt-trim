@@ -177,6 +177,7 @@ internal static class Program
 
       string text = ((TextPattern)pattern).DocumentRange.GetText(-1);
 
+      text = Regex.Replace(text, @"[ \t]+(?=\r?$)", "", RegexOptions.Multiline);
       text = Regex.Replace(text, @"(?:\r\n|\n|\r)[ \t\r\n]*\z", "");
 
       if (GetForegroundWindow() != window)
