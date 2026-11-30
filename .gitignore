@@ -3,3 +3,4 @@ obj/
 *.exe
 *.pdb
 .vscode/settings.json
+dist/
