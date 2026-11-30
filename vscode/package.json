@@ -15,7 +15,8 @@
   ],
   "main": "./extension.js",
   "files": [
-    "extension.js"
+    "extension.js",
+    "LICENSE"
   ],
   "activationEvents": [
     "onCommand:wtTrim.copy"
@@ -39,5 +40,6 @@
         "when": "terminalFocus"
       }
     ]
-  }
+  },
+  "license": "MIT"
 }

@@ -77,3 +77,7 @@ and automatically copied to the Desktop.
 ## Developer
 
 [Soft-Go](https://github.com/soft-go-ru)
+
+## License
+
+[MIT License](LICENSE)
