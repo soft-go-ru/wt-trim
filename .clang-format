@@ -1,0 +1,11 @@
+Language: CSharp
+BasedOnStyle: Microsoft
+IndentWidth: 2
+TabWidth: 2
+ContinuationIndentWidth: 2
+UseTab: Never
+ColumnLimit: 100
+BreakBeforeBraces: Allman
+AlignAfterOpenBracket: false
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
