@@ -1,5 +1,7 @@
 # WT Trim
 
+[![Download](https://img.shields.io/badge/Download-Windows_x64-blue?style=for-the-badge)](https://github.com/soft-go-ru/wt-trim/releases/latest/download/WTTrimSetup.exe)
+
 A lightweight Windows utility that copies terminal contents
 without trailing whitespace and empty lines.
 
