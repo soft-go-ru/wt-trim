@@ -12,7 +12,7 @@ using Microsoft.Win32;
 internal static class Program
 {
   private const string AppName = "WT Trim";
-  private const string AppVersion = "0.0.2";
+  private const string AppVersion = "0.0.3";
   private const string TaskName = "WT Trim";
   private const string ExeName = "WTTrim.exe";
   private const string SetupName = "WTTrimSetup.exe";
@@ -71,6 +71,7 @@ internal static class Program
     InstallUninstaller();
     RegisterStartupTask();
     RegisterUninstaller();
+    VSCodeSetup.Run(InstallDir, "--install");
     RemoveLegacyStartupShortcut();
     StartApplication();
 
@@ -299,6 +300,7 @@ internal static class Program
     }
 
     RemoveLegacyStartupShortcut();
+    VSCodeSetup.Run(InstallDir, "--uninstall");
 
     if (File.Exists(InstallPath))
       File.Delete(InstallPath);

@@ -1,0 +1,43 @@
+{
+  "name": "wt-trim",
+  "displayName": "WT Trim",
+  "description": "Copy terminal contents without trailing empty lines.",
+  "version": "0.0.3",
+  "publisher": "soft-go",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "extension.js"
+  ],
+  "activationEvents": [
+    "onCommand:wtTrim.copy"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "wtTrim.copy"
+      ]
+    },
+    "commands": [
+      {
+        "command": "wtTrim.copy",
+        "title": "WT Trim: Copy Terminal"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "wtTrim.copy",
+        "key": "ctrl+shift+c",
+        "when": "terminalFocus"
+      }
+    ]
+  }
+}

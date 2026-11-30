@@ -1,6 +1,8 @@
 # build.ps1
 $ErrorActionPreference = 'Stop'
 
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+
 $root = $PSScriptRoot
 $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $compiler = Join-Path $framework 'csc.exe'
@@ -10,12 +12,14 @@ $distDir = Join-Path $root 'dist'
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
 
 $appExe = Join-Path $buildDir 'WTTrim.exe'
+$helperExe = Join-Path $buildDir 'WTTrimVSCode.exe'
+$vsixPath = Join-Path $distDir 'wt-trim.vsix'
 $setupExe = Join-Path $distDir 'WTTrimSetup.exe'
 $desktopExe = Join-Path $desktop 'WTTrimSetup.exe'
 
 New-Item -ItemType Directory -Force $buildDir, $distDir | Out-Null
 
-Write-Host '[1/3] Building WT Trim...' -ForegroundColor Cyan
+Write-Host '[1/5] Building WT Trim...' -ForegroundColor Cyan
 
 & $compiler `
   /nologo `
@@ -34,7 +38,42 @@ if ($LASTEXITCODE -ne 0) {
   throw 'Application build failed.'
 }
 
-Write-Host '[2/3] Building installer...' -ForegroundColor Cyan
+Write-Host '[2/5] Building VS Code extension...' -ForegroundColor Cyan
+
+Push-Location "$root\vscode"
+
+try {
+  npx --yes @vscode/vsce package `
+    --no-dependencies `
+    --allow-missing-repository `
+    --skip-license `
+    --out $vsixPath
+
+  if ($LASTEXITCODE -ne 0) {
+    throw 'VS Code extension build failed.'
+  }
+}
+finally {
+  Pop-Location
+}
+
+Write-Host '[3/5] Building VS Code helper...' -ForegroundColor Cyan
+
+& $compiler `
+  /nologo `
+  /target:winexe `
+  /platform:x64 `
+  /optimize+ `
+  "/out:$helperExe" `
+  "/resource:$vsixPath,WTTrim.vsix" `
+  "$root\installer\VSCodeHelper.cs" `
+  "$root\installer\VSCodeIntegration.cs"
+
+if ($LASTEXITCODE -ne 0) {
+  throw 'VS Code helper build failed.'
+}
+
+Write-Host '[4/5] Building installer...' -ForegroundColor Cyan
 
 & $compiler `
   /nologo `
@@ -46,13 +85,15 @@ Write-Host '[2/3] Building installer...' -ForegroundColor Cyan
   /r:Microsoft.CSharp.dll `
   "/win32manifest:$root\installer\app.manifest" `
   "/resource:$appExe,WTTrim.exe" `
-  "$root\installer\Program.cs"
+  "/resource:$helperExe,WTTrimVSCode.exe" `
+  "$root\installer\Program.cs" `
+  "$root\installer\VSCodeSetup.cs"
 
 if ($LASTEXITCODE -ne 0) {
   throw 'Installer build failed.'
 }
 
-Write-Host '[3/3] Copying installer to Desktop...' -ForegroundColor Cyan
+Write-Host '[5/5] Copying installer to Desktop...' -ForegroundColor Cyan
 
 Copy-Item $setupExe $desktopExe -Force
 
@@ -65,7 +106,7 @@ if ($sourceHash -ne $desktopHash) {
 
 Write-Host "`nBuild completed successfully." -ForegroundColor Green
 
-Get-Item $appExe, $setupExe, $desktopExe |
+Get-Item $appExe, $helperExe, $vsixPath, $setupExe, $desktopExe |
   Select-Object Name, Length, FullName |
   Format-Table -AutoSize
 
