@@ -59,9 +59,10 @@ internal static class Program
       if (!created)
         return;
 
+      using (var trayIcon = System.Drawing.Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath))
       using (var tray = new NotifyIcon())
       {
-        tray.Icon = SystemIcons.Application;
+        tray.Icon = trayIcon ?? SystemIcons.Application;
         tray.Text = "WT Trim";
         tray.ContextMenuStrip = new ContextMenuStrip();
 

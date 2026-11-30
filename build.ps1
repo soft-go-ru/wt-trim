@@ -27,6 +27,7 @@ Write-Host '[1/5] Building WT Trim...' -ForegroundColor Cyan
   /platform:x64 `
   /optimize+ `
   "/out:$appExe" `
+  "/win32icon:$root\assets\wt-trim-tray.ico" `
   /r:System.Windows.Forms.dll `
   /r:System.Drawing.dll `
   "/r:$framework\WPF\UIAutomationClient.dll" `
@@ -81,6 +82,7 @@ Write-Host '[4/5] Building installer...' -ForegroundColor Cyan
   /platform:x64 `
   /optimize+ `
   "/out:$setupExe" `
+  "/win32icon:$root\assets\wt-trim-tray.ico" `
   /r:System.Windows.Forms.dll `
   /r:Microsoft.CSharp.dll `
   "/win32manifest:$root\installer\app.manifest" `

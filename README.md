@@ -50,7 +50,7 @@ No manual configuration is required for standard installations.
 | -------------------- | ------- |
 | Application          | 7.5 KB  |
 | VS Code extension    | 2 KB    |
-| Standalone installer | 38.5 KB |
+| Standalone installer | 77 KB |
 
 ## Building from source
 
