@@ -1,8 +1,10 @@
 // installer/VSCodeIntegration.cs
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Web.Script.Serialization;
 
 internal static class VSCodeIntegration
 {
@@ -13,7 +15,6 @@ internal static class VSCodeIntegration
     string[] directories = { Path.Combine(Environment.GetFolderPath(
                                             Environment.SpecialFolder.LocalApplicationData),
                                @"Programs\Microsoft VS Code"),
-
       Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft VS Code") };
 
@@ -28,13 +29,23 @@ internal static class VSCodeIntegration
     return null;
   }
 
+  private static string QuoteArgument(string value)
+  {
+    if (value.IndexOfAny(new char[] { '"', '%', '\r', '\n', '\0' }) >= 0 || value.EndsWith("\\"))
+    {
+      throw new InvalidOperationException("Unsupported characters in VS Code argument.");
+    }
+
+    return "\"" + value + "\"";
+  }
+
   private static string Run(string command, string arguments)
   {
     var startInfo = new ProcessStartInfo();
 
     startInfo.FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe");
 
-    startInfo.Arguments = "/d /s /v:off /c \"\"" + command + "\" " + arguments + "\"";
+    startInfo.Arguments = "/d /s /v:off /c \"" + QuoteArgument(command) + " " + arguments + "\"";
 
     startInfo.WorkingDirectory = Path.GetDirectoryName(command);
     startInfo.UseShellExecute = false;
@@ -54,6 +65,7 @@ internal static class VSCodeIntegration
       if (!process.WaitForExit(60000))
       {
         process.Kill();
+
         throw new TimeoutException("VS Code operation timed out.");
       }
 
@@ -68,9 +80,87 @@ internal static class VSCodeIntegration
     }
   }
 
-  private static bool IsInstalled(string command)
+  private static List<string> GetProfiles()
   {
-    string extensions = Run(command, "--list-extensions");
+    var profiles = new List<string>();
+
+    // The default profile does not require --profile.
+    profiles.Add(null);
+
+    string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+      @"Code\User\globalStorage\storage.json");
+
+    if (!File.Exists(path))
+      return profiles;
+
+    var serializer = new JavaScriptSerializer();
+
+    serializer.MaxJsonLength = int.MaxValue;
+    serializer.RecursionLimit = 256;
+
+    var storage = serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(path));
+
+    object profilesValue;
+
+    if (!storage.TryGetValue("userDataProfiles", out profilesValue))
+    {
+      return profiles;
+    }
+
+    var entries = profilesValue as System.Collections.IList;
+
+    if (entries == null)
+    {
+      throw new InvalidOperationException("Invalid VS Code profiles data.");
+    }
+
+    foreach (object entry in entries)
+    {
+      var profile = entry as Dictionary<string, object>;
+
+      if (profile == null)
+        continue;
+
+      object nameValue;
+
+      if (!profile.TryGetValue("name", out nameValue))
+        continue;
+
+      string name = nameValue as string;
+
+      if (string.IsNullOrWhiteSpace(name))
+        continue;
+
+      if (name.StartsWith("-"))
+      {
+        throw new InvalidOperationException("Unsupported VS Code profile name.");
+      }
+
+      QuoteArgument(name);
+
+      if (!profiles.Contains(name))
+        profiles.Add(name);
+    }
+
+    return profiles;
+  }
+
+  private static string ProfileArguments(string profile)
+  {
+    if (profile == null)
+      return "";
+
+    return " --profile " + QuoteArgument(profile);
+  }
+
+  private static string GetProfileName(string profile)
+  {
+    return profile ?? "Default";
+  }
+
+  private static bool IsInstalled(string command, string profile)
+  {
+    string extensions = Run(command, "--list-extensions" + ProfileArguments(profile));
 
     foreach (string extension in extensions.Split('\n'))
     {
@@ -89,6 +179,8 @@ internal static class VSCodeIntegration
 
     if (command == null)
       return false;
+
+    List<string> profiles = GetProfiles();
 
     string directory = Path.Combine(Path.GetTempPath(), "WTTrim-" + Guid.NewGuid().ToString("N"));
 
@@ -109,11 +201,16 @@ internal static class VSCodeIntegration
         using (FileStream output = File.Create(vsixPath)) resource.CopyTo(output);
       }
 
-      Run(command, "--install-extension \"" + vsixPath + "\" --force");
-
-      if (!IsInstalled(command))
+      foreach (string profile in profiles)
       {
-        throw new InvalidOperationException("WT Trim extension installation verification failed.");
+        Run(command, "--install-extension " + QuoteArgument(vsixPath) + " --force" +
+                       ProfileArguments(profile));
+
+        if (!IsInstalled(command, profile))
+        {
+          throw new InvalidOperationException(
+            "WT Trim installation failed in profile: " + GetProfileName(profile));
+        }
       }
 
       return true;
@@ -131,13 +228,19 @@ internal static class VSCodeIntegration
     if (command == null)
       return;
 
-    if (IsInstalled(command))
-    {
-      Run(command, "--uninstall-extension " + ExtensionId);
+    List<string> profiles = GetProfiles();
 
-      if (IsInstalled(command))
+    foreach (string profile in profiles)
+    {
+      if (!IsInstalled(command, profile))
+        continue;
+
+      Run(command, "--uninstall-extension " + ExtensionId + ProfileArguments(profile));
+
+      if (IsInstalled(command, profile))
       {
-        throw new InvalidOperationException("WT Trim extension removal failed.");
+        throw new InvalidOperationException(
+          "WT Trim removal failed in profile: " + GetProfileName(profile));
       }
     }
   }

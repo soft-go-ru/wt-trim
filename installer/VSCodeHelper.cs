@@ -1,5 +1,6 @@
 // installer/VSCodeHelper.cs
 using System;
+using System.IO;
 using System.Security.Principal;
 
 internal static class VSCodeHelper
@@ -34,8 +35,24 @@ internal static class VSCodeHelper
         return 3;
       }
     }
-    catch
+    catch (Exception exception)
     {
+      try
+      {
+        string directory = Path.Combine(
+          Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WTTrim");
+
+        Directory.CreateDirectory(directory);
+
+        File.WriteAllText(Path.Combine(directory, "VSCodeIntegration.log"),
+          DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine +
+            exception.ToString());
+      }
+      catch
+      {
+        // Preserve the original failure exit code.
+      }
+
       return 1;
     }
   }

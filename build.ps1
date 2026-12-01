@@ -66,6 +66,7 @@ Write-Host '[3/5] Building VS Code helper...' -ForegroundColor Cyan
   /platform:x64 `
   /optimize+ `
   "/out:$helperExe" `
+  /r:System.Web.Extensions.dll `
   "/resource:$vsixPath,WTTrim.vsix" `
   "$root\installer\VSCodeHelper.cs" `
   "$root\installer\VSCodeIntegration.cs"

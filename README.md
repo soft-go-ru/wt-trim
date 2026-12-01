@@ -18,7 +18,7 @@ Supports Windows Terminal and Visual Studio Code.
 - Preserve empty lines inside the text.
 - Support elevated Windows Terminal sessions.
 - Automatic startup with Windows.
-- Automatic VS Code extension installation.
+- Automatic VS Code extension installation in all existing profiles.
 - Automatic updates and uninstallation.
 - No third-party runtime dependencies.
 
@@ -52,7 +52,7 @@ No manual configuration is required for standard installations.
 | -------------------- | ------- |
 | Application          | 7.5 KB  |
 | VS Code extension    | 2 KB    |
-| Standalone installer | 77 KB |
+| Standalone installer | 79.5 KB |
 
 ## Building from source
 
@@ -74,7 +74,7 @@ and automatically copied to the Desktop.
 ## Limitations
 
 - Custom VS Code keybindings may override the copy shortcut.
-- Non-standard VS Code installations and additional profiles
+- Non-standard VS Code installations and profiles created after installation
   are not currently supported.
 - The installer is not digitally signed.
 
